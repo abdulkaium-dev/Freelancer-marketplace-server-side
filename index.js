@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb'); // ✅ ObjectId added
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -9,9 +9,8 @@ const port = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-// ✅ Corrected URI string with backticks
-// const uri = `mongodb+srv:${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.7ky75a3.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.7ky75a3.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
+
 const client = new MongoClient(uri, {
   serverApi: {
     version: ServerApiVersion.v1,
@@ -26,13 +25,13 @@ async function run() {
 
     const datasCollection = client.db('dataDB').collection('datas');
 
-    app.get('/datas',async (req,res) =>{
-      // const cursor =datasCollection.find ();
-      //  const result = await cursor.toArray();
+    // 🔄 GET all data
+    app.get('/datas', async (req, res) => {
       const result = await datasCollection.find().toArray();
-      res.send (result);
-    })
+      res.send(result);
+    });
 
+    // ➕ POST new data
     app.post('/datas', async (req, res) => {
       const newData = req.body;
       console.log(newData);
@@ -40,11 +39,23 @@ async function run() {
       res.send(result);
     });
 
+    // ❌ DELETE a task by _id
+    app.delete('/datas/:id', async (req, res) => {
+      const id = req.params.id;
+      try {
+        const result = await datasCollection.deleteOne({ _id: new ObjectId(id) });
+        res.send(result); // result.deletedCount > 0 means successful deletion
+      } catch (err) {
+        console.error('Failed to delete:', err);
+        res.status(500).send({ error: 'Failed to delete task' });
+      }
+    });
+
+    // Ping confirmation
     await client.db('admin').command({ ping: 1 });
-    console.log('Pinged your deployment. You successfully connected to MongoDB!');
+    console.log('✅ Connected to MongoDB!');
   } finally {
-    // Optional: Keep the connection open while server is running
-    // await client.close();
+    // Leave client open to serve continuously
   }
 }
 
@@ -54,7 +65,6 @@ app.get('/', (req, res) => {
   res.send('Server is running');
 });
 
-// ✅ Corrected log syntax
 app.listen(port, () => {
-  console.log(`Server running on ${port}`);
+  console.log(`Server running on port ${port}`);
 });
