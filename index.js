@@ -64,9 +64,8 @@ async function run() {
       try {
         const result = await datasCollection.deleteOne({ _id: new ObjectId(id) });
         res.send(result);
-      } catch (err) {
-        console.error('Failed to delete:', err);
-        res.status(500).send({ error: 'Failed to delete task' });
+      } finally {
+        
       }
     });
 
