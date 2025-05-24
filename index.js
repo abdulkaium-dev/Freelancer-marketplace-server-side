@@ -21,7 +21,7 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
-    await client.connect();
+    // await client.connect();...........
     const datasCollection = client.db('dataDB').collection('datas');
 
     // GET all data
@@ -45,7 +45,7 @@ async function run() {
       res.send(result);
     });
 
-    // ✅ PUT to update data by ID
+    // PUT to update data by ID
     app.put('/datas/:id', async (req, res) => {
       const id = req.params.id;
       const filter = { _id: new ObjectId(id) };
@@ -70,10 +70,10 @@ async function run() {
       }
     });
 
-    await client.db('admin').command({ ping: 1 });
-    console.log('✅ Connected to MongoDB!');
-  } catch (err) {
-    console.error('Connection error:', err);
+    // await client.db('admin').command({ ping: 1 });
+    // console.log('Connected to MongoDB!');.............
+  } finally  {
+   
   }
 }
 
