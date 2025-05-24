@@ -45,6 +45,18 @@ async function run() {
       const result = await datasCollection.insertOne(newData);
       res.send(result);
     });
+    //  PuT new data
+    app.use('/datas',async(req,res) =>{
+      const id = req.params.id;
+      const filter ={_id: new ObjectId(id)}
+      const options = {upsert: true };
+      const
+      const updateDoc = {
+        $set :{
+
+        }
+      }
+    })
 
     //  DELETE a task by _id
     app.delete('/datas/:id', async (req, res) => {
