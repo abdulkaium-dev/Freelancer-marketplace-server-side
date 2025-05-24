@@ -50,12 +50,12 @@ async function run() {
       const id = req.params.id;
       const filter ={_id: new ObjectId(id)}
       const options = {upsert: true };
-      const
+      const update = req.body;
       const updateDoc = {
-        $set :{
-
-        }
+        $set :update
       }
+      const result = await datasCollection .updateOne(filter,updateDoc,options);
+      res.send (result);
     })
 
     //  DELETE a task by _id
