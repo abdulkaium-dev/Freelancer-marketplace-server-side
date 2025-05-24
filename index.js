@@ -25,13 +25,20 @@ async function run() {
 
     const datasCollection = client.db('dataDB').collection('datas');
 
-    // 🔄 GET all data
+    //  GET all data
     app.get('/datas', async (req, res) => {
       const result = await datasCollection.find().toArray();
       res.send(result);
     });
+ //  GET id data
+    app.get('/datas/:id',async (req,res) =>{
+      const id = req.params.id;
+      const query = {_id: new ObjectId(id)}
+      const result = await datasCollection .findOne(query);
+      res.send (result);
+    })
 
-    // ➕ POST new data
+    //  POST new data
     app.post('/datas', async (req, res) => {
       const newData = req.body;
       console.log(newData);
@@ -39,7 +46,7 @@ async function run() {
       res.send(result);
     });
 
-    // ❌ DELETE a task by _id
+    //  DELETE a task by _id
     app.delete('/datas/:id', async (req, res) => {
       const id = req.params.id;
       try {
